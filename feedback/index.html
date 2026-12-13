@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Share feedback | U Lab</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FAF5EA' stroke='%231F2A44' stroke-width='3'/%3E%3Ctext x='32' y='42' font-family='Georgia' font-size='30' text-anchor='middle' fill='%231F2A44'%3Euu%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../lab.css">
+</head>
+<body>
+  <nav class="topbar">
+    <a class="home" href="../"><span class="logo-mark small" aria-hidden="true"><span class="mirror">u</span><span>u</span></span> U Lab</a>
+  </nav>
+
+  <main class="wrap">
+    <div id="pick" hidden>
+      <h1>Share feedback</h1>
+      <p>Which app would you like to tell us about?</p>
+      <ul class="cards" id="pickList"></ul>
+    </div>
+
+    <div id="poll" hidden>
+      <h1 id="title">Share feedback</h1>
+      <p class="hint" id="intro"></p>
+
+      <form id="form" autocomplete="off">
+        <p class="hint">Every question is optional. Answer as many as you like.</p>
+        <div id="questions"></div>
+
+        <fieldset class="panel">
+          <legend>If your ideas help shape this app, would you like to be thanked?</legend>
+          <div id="credit"></div>
+          <label class="q" id="creditNameWrap" hidden><span>Your name, as you'd like it shown</span>
+            <input type="text" id="creditName" maxlength="60" autocomplete="name">
+          </label>
+        </fieldset>
+      </form>
+
+      <section class="send" aria-labelledby="send-heading">
+        <h2 id="send-heading">Send it</h2>
+        <details>
+          <summary>See the message</summary>
+          <pre class="preview" id="preview"></pre>
+        </details>
+
+        <div class="route" id="creatorRoute" hidden>
+          <a class="button primary" id="smsBtn" href="#">Share your experience with the creator</a>
+          <a class="button" id="mailBtn" href="#" hidden>Or send it by email</a>
+          <p class="hint">Opens your messaging app with your answers filled in. Nothing is sent until you tap send.</p>
+        </div>
+
+        <div class="route">
+          <a class="button" id="issueBtn" href="#" target="_blank" rel="noopener">Post as a GitHub issue</a>
+          <p class="public-warning"><strong>GitHub issues are public.</strong> What you write, and your GitHub name, will be visible to everyone. You'll need a free GitHub account.</p>
+          <p class="hint" id="trimNote" hidden>Your answers are long, so the GitHub version is trimmed to fit.<span id="trimMore"> The text and email versions are complete.</span></p>
+        </div>
+
+        <p class="status" id="status" role="status"></p>
+        <p class="privacy">U Lab stores nothing and has no server. Your answers go only where you send them: to Mike, as a text or email from your own phone, or publicly as a GitHub issue if you choose that.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p><a href="../">U Lab</a> · <a href="https://areflectionofyou.github.io/">A Reflection of You</a></p>
+    <p>© 2026 Michael A. Heroux. Code under <a href="https://opensource.org/license/mit">MIT</a>, content under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+  </footer>
+
+  <script type="module">
+    import { loadApps, inLab, captureInvite, GENERIC_QUESTIONS, CREDIT_CHOICES, buildMessage, hasAnswers, smsLink, mailLink, issueLink, el } from '../lab.js';
+
+    const invite = captureInvite();
+    const $ = (id) => document.getElementById(id);
+    const appId = new URLSearchParams(location.search).get('app');
+
+    let apps = [];
+    try { apps = await loadApps('../apps.json'); } catch (e) { $('pick').hidden = false; $('pickList').append(el('li', { class: 'hint', text: e.message })); }
+    const app = apps.find((a) => a.id.toLowerCase() === String(appId || '').toLowerCase());
+
+    if (!app) {
+      $('pick').hidden = false;
+      const list = inLab(apps);
+      $('pickList').replaceChildren(...list.map((a) => el('li', { class: 'card' },
+        a.icon ? el('img', { src: a.icon, alt: '' }) : el('span'),
+        el('h3', {}, el('a', { href: `?app=${encodeURIComponent(a.id)}`, text: a.name })),
+        el('p', { text: a.description || '' }))));
+    } else {
+      showPoll(app);
+    }
+
+    function textQ(id, prompt) {
+      return el('label', { class: 'q' }, el('span', { text: prompt }), el('textarea', { name: id, 'data-q': id, maxlength: 2000 }));
+    }
+
+    function showPoll(app) {
+      $('poll').hidden = false;
+      document.title = `Feedback: ${app.name} | U Lab`;
+      $('title').textContent = `Feedback: ${app.name}`;
+      $('intro').replaceChildren('Thanks for trying ', el('a', { href: app.url, text: app.name }), '. It is still early, so your thoughts really do shape it.');
+      const box = $('questions');
+      for (const q of GENERIC_QUESTIONS) box.append(textQ(q.id, q.prompt));
+      for (const q of app.questions || []) box.append(extraQuestion(q));
+      $('credit').replaceChildren(...CREDIT_CHOICES.map((c) => el('label', { class: 'opt' },
+        el('input', { type: 'radio', name: 'credit', value: c.id }), c.label)));
+      $('form').addEventListener('input', update);
+      $('form').addEventListener('change', update);
+      $('creatorRoute').hidden = !invite;
+      $('trimMore').hidden = !invite;
+      $('mailBtn').hidden = !invite?.email;
+      for (const id of ['smsBtn', 'mailBtn', 'issueBtn']) {
+        $(id).addEventListener('click', (e) => {
+          if (!hasAnswers(app, read())) {
+            e.preventDefault();
+            $('status').textContent = 'Write an answer to at least one question first.';
+          } else $('status').textContent = '';
+        });
+      }
+      update();
+    }
+
+    function extraQuestion(q) {
+      if (q.type === 'choice') {
+        return el('fieldset', { class: 'q' }, el('legend', { text: q.prompt }),
+          ...(q.options || []).map((o) => el('label', { class: 'opt' }, el('input', { type: 'radio', name: `x-${q.id}`, value: o, 'data-x': q.id }), o)));
+      }
+      if (q.type === 'name-vote') {
+        const own = el('input', { type: 'text', maxlength: 60, 'data-own': q.id, 'aria-label': 'Your own name idea', placeholder: 'Your own idea' });
+        return el('fieldset', { class: 'q' }, el('legend', { text: q.prompt || 'Which name do you like best?' }),
+          ...(q.names || []).map((n) => el('label', { class: 'opt' }, el('input', { type: 'radio', name: `x-${q.id}`, value: n, 'data-x': q.id }), n)),
+          el('label', { class: 'opt' }, el('input', { type: 'radio', name: `x-${q.id}`, value: '__own', 'data-x': q.id }), 'Suggest your own:'),
+          own);
+      }
+      return el('label', { class: 'q' }, el('span', { text: q.prompt }), el('textarea', { 'data-x': q.id, maxlength: 2000 }));
+    }
+
+    function read() {
+      const a = { extra: {} };
+      for (const t of document.querySelectorAll('[data-q]')) a[t.dataset.q] = t.value;
+      for (const q of app.questions || []) {
+        if (q.type !== 'choice' && q.type !== 'name-vote') a.extra[q.id] = document.querySelector(`textarea[data-x="${q.id}"]`)?.value || '';
+        else {
+          const sel = document.querySelector(`input[name="x-${q.id}"]:checked`)?.value || '';
+          a.extra[q.id] = sel === '__own' ? (document.querySelector(`[data-own="${q.id}"]`).value.trim() ? `${document.querySelector(`[data-own="${q.id}"]`).value.trim()} (my own idea)` : '') : sel;
+        }
+      }
+      const choice = document.querySelector('input[name=credit]:checked')?.value || '';
+      a.credit = choice ? { choice, name: $('creditName').value } : null;
+      return a;
+    }
+
+    function update() {
+      const answers = read();
+      const choice = CREDIT_CHOICES.find((c) => c.id === answers.credit?.choice);
+      $('creditNameWrap').hidden = !choice?.needsName;
+      const msg = buildMessage(app, answers);
+      $('preview').textContent = msg;
+      if (invite) {
+        $('smsBtn').href = smsLink(invite.number, msg);
+        if (invite.email) $('mailBtn').href = mailLink(invite.email, app, msg);
+      }
+      const issue = issueLink(app, msg);
+      $('issueBtn').href = issue.url;
+      $('trimNote').hidden = !issue.trimmed;
+    }
+  </script>
+</body>
+</html>

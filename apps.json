@@ -1,0 +1,16 @@
+{
+  "apps": [
+    {
+      "id": "EnsembleOfYou",
+      "name": "Ensemble of You",
+      "description": "Make a multi-part video together: everyone records their part to a guide track on their own phone, then one person stitches the parts into a grid. Works for voices, instruments and spoken word. Nothing is uploaded.",
+      "url": "https://areflectionofyou.github.io/EnsembleOfYou/",
+      "icon": "https://areflectionofyou.github.io/EnsembleOfYou/icon.svg",
+      "status": "in-lab",
+      "since": "2026-12-13",
+      "questions": [
+        { "id": "record-with-others", "type": "text", "prompt": "What would you like to record with others using this app?", "label": "Would record" }
+      ]
+    }
+  ]
+}

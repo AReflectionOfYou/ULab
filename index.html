@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>U Lab | A Reflection of You</title>
+  <meta name="description" content="U Lab: new apps from A Reflection of You, early and still changing. Try them, and help shape them.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FAF5EA' stroke='%231F2A44' stroke-width='3'/%3E%3Ctext x='32' y='42' font-family='Georgia' font-size='30' text-anchor='middle' fill='%231F2A44'%3Euu%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="lab.css">
+</head>
+<body>
+  <header class="hero">
+    <a class="logo-mark" href="https://areflectionofyou.github.io/" aria-label="A Reflection of You home"><span class="mirror">u</span><span>u</span></a>
+    <h1>U Lab</h1>
+    <p>New apps from A Reflection of You, while they are still taking shape. Anyone can try them. Your feedback helps decide how they work, and sometimes what they're called.</p>
+    <p><span class="note-early">Early and changing: things may move, break or reset.</span></p>
+  </header>
+
+  <main class="wrap">
+    <section aria-labelledby="now-heading">
+      <h2 id="now-heading">In the lab now</h2>
+      <ul class="cards" id="labList"><li class="hint">Loading…</li></ul>
+    </section>
+
+    <section aria-labelledby="how-heading">
+      <h2 id="how-heading">How feedback works</h2>
+      <ol class="steps">
+        <li>Try an app. When you're done, tap <strong>Share feedback</strong> (in the app, or here).</li>
+        <li>Answer as many of the short questions as you like. Every question is optional.</li>
+        <li>Send it your way:
+          <ul>
+            <li>If Mike invited you, <strong>Share your experience with the creator</strong> opens a text (or email) to him with your answers filled in. You tap send.</li>
+            <li>Anyone can <strong>post it as a GitHub issue</strong>. Issues are public.</li>
+          </ul>
+        </li>
+        <li>If your ideas help shape an app, you can choose to be thanked by name when it moves to the main collection.</li>
+      </ol>
+      <p class="privacy">U Lab stores nothing and has no server. Your answers go only where you send them.</p>
+    </section>
+
+    <section aria-labelledby="grad-heading" id="gradSection" hidden>
+      <h2 id="grad-heading">Moved to the main collection</h2>
+      <ul class="cards" id="gradList"></ul>
+    </section>
+
+    <section aria-labelledby="past-heading" id="pastSection" hidden>
+      <h2 id="past-heading">Past experiments</h2>
+      <ul class="cards" id="pastList"></ul>
+    </section>
+  </main>
+
+  <footer>
+    <p><a href="https://areflectionofyou.github.io/">A Reflection of You</a> · <a href="https://github.com/AReflectionOfYou/ULab">U Lab on GitHub</a></p>
+    <p>© 2026 Michael A. Heroux. Code under <a href="https://opensource.org/license/mit">MIT</a>, content under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+  </footer>
+
+  <script type="module">
+    import { loadApps, inLab, graduated, retired, captureInvite, creditName, el } from './lab.js';
+
+    captureInvite();
+
+    function card(app, kind) {
+      const icon = app.icon ? el('img', { src: app.icon, alt: '' }) : null;
+      const actions = el('div', { class: 'actions' });
+      if (kind === 'lab') {
+        actions.append(
+          el('a', { class: 'button primary', href: app.url, text: 'Try it' }),
+          el('a', { class: 'button', href: `feedback/?app=${encodeURIComponent(app.id)}`, text: 'Share feedback' }));
+      } else if (kind === 'grad') {
+        actions.append(el('a', { class: 'button', href: app.url, text: 'Open' }));
+      }
+      const extra = [];
+      if (kind === 'grad' && app.contributors?.map(creditName).some(Boolean)) {
+        extra.push(el('p', { text: `Shaped in U Lab, with thanks to ${app.contributors.map(creditName).filter(Boolean).join(', ')}.` }));
+      }
+      if (kind === 'past' && app.learned) extra.push(el('p', { class: 'learned', text: `What we learned: ${app.learned}` }));
+      return el('li', { class: `card${kind === 'past' ? ' past' : ''}` },
+        icon || el('span'),
+        el('h3', { text: app.name }),
+        el('p', { text: app.description || '' }),
+        ...extra,
+        kind === 'past' ? null : actions);
+    }
+
+    function fill(listId, sectionId, apps, kind, empty) {
+      const list = document.getElementById(listId);
+      list.replaceChildren(...apps.map((a) => card(a, kind)));
+      if (!apps.length && empty) list.append(el('li', { class: 'hint', text: empty }));
+      if (sectionId) document.getElementById(sectionId).hidden = !apps.length;
+    }
+
+    try {
+      const apps = await loadApps('apps.json');
+      fill('labList', null, inLab(apps), 'lab', 'Nothing in the lab right now. Check back soon.');
+      fill('gradList', 'gradSection', graduated(apps), 'grad');
+      fill('pastList', 'pastSection', retired(apps), 'past');
+    } catch (e) {
+      document.getElementById('labList').replaceChildren(el('li', { class: 'hint', text: e.message }));
+    }
+  </script>
+</body>
+</html>
