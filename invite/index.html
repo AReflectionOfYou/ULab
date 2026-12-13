@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Make an invite | U Lab</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="../lab.css">
+</head>
+<body>
+  <!-- Mike's invite-link maker. Not linked from any public page. -->
+  <nav class="topbar">
+    <a class="home" href="../"><span class="logo-mark small" aria-hidden="true"><span class="mirror">u</span><span>u</span></span> U Lab</a>
+  </nav>
+  <main class="wrap">
+    <h1>Make an invite link</h1>
+    <p class="hint">The link carries your number (and email, if you add one) in scrambled form, so it isn't shown in plain view. This is not real security: anyone determined could unscramble it. Nothing is saved or sent by this page.</p>
+    <form id="form" class="panel" autocomplete="off">
+      <label class="q"><span>Your texting number</span>
+        <input type="tel" id="number" placeholder="+1 505 555 0123" required>
+      </label>
+      <label class="q"><span>Email for feedback (optional)</span>
+        <input type="email" id="email" placeholder="you@example.com">
+      </label>
+      <label class="q"><span>Open at</span>
+        <select id="target"></select>
+      </label>
+      <button class="primary" type="submit">Make the link</button>
+    </form>
+
+    <section id="result" hidden>
+      <h2>Your invite link</h2>
+      <textarea id="link" readonly rows="3"></textarea>
+      <p><button type="button" id="copy">Copy</button> <a class="button" id="test" href="#">Open it here</a></p>
+      <p class="hint">Paste it into a text or email. When someone opens it, their browser remembers the invite, so the "Share your experience with the creator" button shows in every lab app's feedback page from then on.</p>
+      <p class="status" id="status" role="status"></p>
+    </section>
+  </main>
+  <script type="module">
+    import { encodeInvite, inviteLink, loadApps, inLab, el } from '../lab.js';
+    const $ = (id) => document.getElementById(id);
+    const labBase = new URL('../', location.href).href;
+    const apps = await loadApps('../apps.json').catch(() => []);
+    $('target').replaceChildren(el('option', { value: labBase, text: 'U Lab home' }),
+      ...inLab(apps).map((a) => el('option', { value: `${labBase}feedback/?app=${encodeURIComponent(a.id)}`, text: `Feedback page: ${a.name}` })));
+    $('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      try {
+        const link = inviteLink($('target').value, encodeInvite({ number: $('number').value, email: $('email').value }));
+        $('link').value = link;
+        $('test').href = link;
+        $('result').hidden = false;
+        $('status').textContent = '';
+      } catch (err) {
+        $('result').hidden = false;
+        $('status').textContent = err.message;
+      }
+    });
+    $('copy').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText($('link').value); $('status').textContent = 'Copied.'; }
+      catch { $('link').select(); $('status').textContent = 'Select the link and copy it.'; }
+    });
+  </script>
+</body>
+</html>
