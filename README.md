@@ -158,7 +158,7 @@ No build step: plain HTML, CSS and an ES module (`lab.js`).
 
 ## Deploying
 
-One-time setup on github.com (already done for `AReflectionOfYou/ULab`):
+One-time setup on github.com:
 
 1. Create the repository in the AReflectionOfYou organization, and make it public.
 2. *Settings → Pages*: *Deploy from a branch*, `main`, `/ (root)`.
