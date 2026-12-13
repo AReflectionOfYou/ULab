@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- U Lab: a U-shaped test tube, part full, with bubbles rising -->
+  <circle cx="32" cy="32" r="30" fill="#FAF5EA" stroke="#1F2A44" stroke-width="3"/>
+  <path d="M21 16 V34 A11 11 0 0 0 43 34 V16" fill="none" stroke="#1F2A44" stroke-width="14"/>
+  <path d="M21 14 V34 A11 11 0 0 0 43 34 V14" fill="none" stroke="#FFFDF8" stroke-width="8"/>
+  <path d="M21 28 V34 A11 11 0 0 0 43 34 V28" fill="none" stroke="#3A8F8B" stroke-width="8"/>
+  <path d="M12.5 16 H29.5 M34.5 16 H51.5" stroke="#1F2A44" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="21" cy="35" r="1.8" fill="#FAF5EA"/>
+  <circle cx="43" cy="32" r="2" fill="#FAF5EA"/>
+  <circle cx="43" cy="23" r="2.2" fill="#D9922E"/>
+  <circle cx="21" cy="21" r="1.6" fill="#D9922E"/>
+</svg>
