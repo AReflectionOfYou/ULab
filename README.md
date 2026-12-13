@@ -65,7 +65,10 @@ The link looks like `…/ULab/#invite=<code>`:
   of the address bar.
 - All `areflectionofyou.github.io` pages share one origin, so the invite stays available on later
   visits and from every lab app's "Share feedback" button.
-- If storage is blocked, the invite lasts for that visit only.
+- If storage is blocked, the invite lasts only while that page stays open.
+- An invite opened inside another app's built-in browser (Gmail, Facebook and the like) is
+  remembered only there. Ask people to open the link in Safari or Chrome, or point the invite
+  straight at an app's feedback page so it works on the first visit.
 
 ## `apps.json`
 
@@ -154,6 +157,13 @@ No build step: plain HTML, CSS and an ES module (`lab.js`).
     page together the way GitHub Pages does. They need Playwright or patchright with Chromium.
 
 ## Deploying
+
+One-time setup on github.com (already done for `AReflectionOfYou/ULab`):
+
+1. Create the repository in the AReflectionOfYou organization, and make it public.
+2. *Settings → Pages*: *Deploy from a branch*, `main`, `/ (root)`.
+3. *Issues → Labels → New label*: name it `lab-feedback`. The issue template applies this label to
+   feedback issues; GitHub ignores the label in the link itself for people who can't triage.
 
 GitHub Pages serves the `main` branch, root folder. In GitHub Desktop:
 

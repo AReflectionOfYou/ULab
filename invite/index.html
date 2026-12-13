@@ -32,10 +32,14 @@
       <h2>Your invite link</h2>
       <textarea id="link" readonly rows="3"></textarea>
       <p><button type="button" id="copy">Copy</button> <a class="button" id="test" href="#">Open it here</a></p>
+      <p class="hint">Tip: ask people to open the link in Safari or Chrome. A link opened inside another app (Gmail, Facebook and the like) is remembered only in that app's own browser.</p>
       <p class="hint">Paste it into a text or email. When someone opens it, their browser remembers the invite, so the "Share your experience with the creator" button shows in every lab app's feedback page from then on.</p>
       <p class="status" id="status" role="status"></p>
     </section>
   </main>
+  <footer>
+    <p>© 2026 Michael A. Heroux. Code under <a href="https://opensource.org/license/mit">MIT</a>, content under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+  </footer>
   <script type="module">
     import { encodeInvite, inviteLink, loadApps, inLab, el } from '../lab.js';
     const $ = (id) => document.getElementById(id);

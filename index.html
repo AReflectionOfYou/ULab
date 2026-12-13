@@ -71,8 +71,8 @@
         actions.append(el('a', { class: 'button', href: app.url, text: 'Open' }));
       }
       const extra = [];
-      if (kind === 'grad' && app.contributors?.length) {
-        extra.push(el('p', { text: `Shaped in U Lab, with thanks to ${app.contributors.map(creditName).join(', ')}.` }));
+      if (kind === 'grad' && app.contributors?.map(creditName).some(Boolean)) {
+        extra.push(el('p', { text: `Shaped in U Lab, with thanks to ${app.contributors.map(creditName).filter(Boolean).join(', ')}.` }));
       }
       if (kind === 'past' && app.learned) extra.push(el('p', { class: 'learned', text: `What we learned: ${app.learned}` }));
       return el('li', { class: `card${kind === 'past' ? ' past' : ''}` },

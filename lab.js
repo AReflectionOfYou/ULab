@@ -159,13 +159,15 @@ export function issueLink(app, message, max = MAX_ISSUE_URL) {
   let url = make(body);
   if (url.length <= max) return { url, trimmed: false };
   const note = '\n\n[Trimmed to fit: the full answers were too long for a GitHub link.]';
-  let lo = 0, hi = message.length;
+  // Cut by whole characters, so an emoji is never split in half (that would break the link).
+  const chars = Array.from(message);
+  let lo = 0, hi = chars.length;
   while (lo < hi) {
     const mid = Math.ceil((lo + hi) / 2);
-    if (make(message.slice(0, mid) + '…' + note + footer).length <= max) lo = mid;
+    if (make(chars.slice(0, mid).join('') + '…' + note + footer).length <= max) lo = mid;
     else hi = mid - 1;
   }
-  body = message.slice(0, lo) + '…' + note + footer;
+  body = chars.slice(0, lo).join('') + '…' + note + footer;
   return { url: make(body), trimmed: true };
 }
 

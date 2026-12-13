@@ -75,6 +75,10 @@ test('text, email and GitHub issue links', () => {
   const long = issueLink(ens, `U Lab feedback: Ensemble of You\nOther: ${'é'.repeat(9000)}`);
   assert.ok(long.trimmed && long.url.length <= MAX_ISSUE_URL);
   assert.match(new URL(long.url).searchParams.get('body'), /Trimmed to fit/);
+  for (const pad of ['', 'a', 'ab']) {
+    const emoji = issueLink(ens, `U Lab feedback: Ensemble of You\nOther: ${pad}${'🎻🎶'.repeat(1200)}`);
+    assert.ok(emoji.trimmed && emoji.url.length <= MAX_ISSUE_URL, 'emoji answers trim without breaking');
+  }
 });
 
 test('lifecycle filters', () => {

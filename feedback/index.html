@@ -53,7 +53,7 @@
         <div class="route">
           <a class="button" id="issueBtn" href="#" target="_blank" rel="noopener">Post as a GitHub issue</a>
           <p class="public-warning"><strong>GitHub issues are public.</strong> What you write, and your GitHub name, will be visible to everyone. You'll need a free GitHub account.</p>
-          <p class="hint" id="trimNote" hidden>Your answers are long, so the GitHub version is trimmed to fit. The text and email versions are complete.</p>
+          <p class="hint" id="trimNote" hidden>Your answers are long, so the GitHub version is trimmed to fit.<span id="trimMore"> The text and email versions are complete.</span></p>
         </div>
 
         <p class="status" id="status" role="status"></p>
@@ -106,6 +106,7 @@
       $('form').addEventListener('input', update);
       $('form').addEventListener('change', update);
       $('creatorRoute').hidden = !invite;
+      $('trimMore').hidden = !invite;
       $('mailBtn').hidden = !invite?.email;
       for (const id of ['smsBtn', 'mailBtn', 'issueBtn']) {
         $(id).addEventListener('click', (e) => {
@@ -137,7 +138,7 @@
       const a = { extra: {} };
       for (const t of document.querySelectorAll('[data-q]')) a[t.dataset.q] = t.value;
       for (const q of app.questions || []) {
-        if (q.type === 'text' || !q.type) a.extra[q.id] = document.querySelector(`textarea[data-x="${q.id}"]`)?.value || '';
+        if (q.type !== 'choice' && q.type !== 'name-vote') a.extra[q.id] = document.querySelector(`textarea[data-x="${q.id}"]`)?.value || '';
         else {
           const sel = document.querySelector(`input[name="x-${q.id}"]:checked`)?.value || '';
           a.extra[q.id] = sel === '__own' ? (document.querySelector(`[data-own="${q.id}"]`).value.trim() ? `${document.querySelector(`[data-own="${q.id}"]`).value.trim()} (my own idea)` : '') : sel;
